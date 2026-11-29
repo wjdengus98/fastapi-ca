@@ -1,5 +1,5 @@
 from dependency_injector.wiring import inject, Provide
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 from containers import Container
 
@@ -55,8 +55,17 @@ def update_user(
 @router.get("")
 @inject
 def get_users(
+    page: int = Query(default=1, ge=1),
+    items_per_page: int = Query(default=10, ge=1, le=100),
     user_service: UserService = Depends(Provide[Container.user_service]),
 ):
-    users = user_service.get_users()
+    total_count, users = user_service.get_users(page, items_per_page)
+    total_pages = (total_count + items_per_page - 1) // items_per_page
 
-    return {"users": users}
+    return {
+        "total_count": total_count,
+        "total_pages": total_pages,
+        "page": page,
+        "items_per_page": items_per_page,
+        "users": users,
+    }

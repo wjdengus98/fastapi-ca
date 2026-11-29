@@ -51,12 +51,27 @@ class UserRepository(IUserRepository):
 
             user.name = user_vo.name
             user.password = user_vo.password
+
             user.memo = user_vo.memo
             user.updated_at = user_vo.updated_at
             db.commit()
 
-    def get_users(self) -> list[UserV0]:
+    def get_users(
+        self,
+        page: int,
+        items_per_page: int,
+    ) -> tuple[int, list[UserV0]]:
         with SessionLocal() as db:
-            users = db.query(User).all()
+            query = db.query(User)
+            total_count = query.count()
 
-        return [UserV0(**row_to_dict(user)) for user in users]
+            offset = (page - 1) * items_per_page
+            users = (
+                query
+                .order_by(User.created_at.desc(), User.id.desc())
+                .offset(offset)
+                .limit(items_per_page)
+                .all()
+            )
+
+        return total_count, [UserV0(**row_to_dict(user)) for user in users]
