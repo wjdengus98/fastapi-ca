@@ -5,8 +5,10 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from users.interface.controllers.user_controller import router as user_routers
 from fastapi.responses import JSONResponse
+from users.interface.controllers import user_controller
 
 container = Container()
+container.wire(modules=[user_controller])
 
 app = FastAPI()
 app.container = container
