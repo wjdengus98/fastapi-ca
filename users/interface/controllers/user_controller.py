@@ -69,3 +69,11 @@ def get_users(
         "items_per_page": items_per_page,
         "users": users,
     }
+
+@router.delete("/{user_id}", status_code=204)
+@inject
+def delete_user(
+    user_id: str,
+    user_service: UserService = Depends(Provide[Container.user_service]),
+):
+    user_service.delete_user(user_id)
