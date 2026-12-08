@@ -29,3 +29,7 @@ class IUserRepository(metaclass=ABCMeta):
         items_per_page: int,
     ) -> tuple[int, list[User]]:
         raise NotImplementedError
+
+    @abstractmethod
+    def delete(self, user_id: str) -> None:
+        raise NotImplementedError

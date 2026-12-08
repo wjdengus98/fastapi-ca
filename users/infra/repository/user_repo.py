@@ -75,3 +75,13 @@ class UserRepository(IUserRepository):
             )
 
         return total_count, [UserV0(**row_to_dict(user)) for user in users]
+
+    def delete(self, user_id: str) -> None:
+        with SessionLocal() as db:
+            user = db.query(User).filter(User.id == user_id).first()
+
+            if not user:
+                raise HTTPException(status_code=404)
+
+            db.delete(user)
+            db.commit()
